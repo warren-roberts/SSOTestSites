@@ -28,6 +28,23 @@ builder.Services.Configure<OpenIdConnectOptions>(OpenIdConnectDefaults.Authentic
     options.Scope.Add("openid");
     options.Scope.Add("profile");
     options.Scope.Add("email");
+
+    // This lab exists to show exactly what Microsoft Entra put in the token, so both of the
+    // framework's default claim-tidying behaviours are turned off here.
+    //
+    // 1. OpenIdConnectOptions ships with DeleteClaimActions for nonce, aud, azp, acr, iss, iat,
+    //    nbf, exp, at_hash, c_hash, ipaddr, platf and ver. Those are the protocol claims most
+    //    worth inspecting when debugging, so keep them rather than discarding them.
+    // 2. MapInboundClaims rewrites short OIDC claim names into long WS-Fed URIs - sub becomes
+    //    .../nameidentifier, email becomes .../emailaddress, oid becomes .../objectidentifier.
+    //    Disabling it means the diagnostics table shows the names that are actually on the wire.
+    //
+    // NameClaimType and RoleClaimType must then be set to the raw names, because the defaults
+    // point at the mapped URIs and User.Identity.Name would otherwise come back empty.
+    options.ClaimActions.Clear();
+    options.MapInboundClaims = false;
+    options.TokenValidationParameters.NameClaimType = "name";
+    options.TokenValidationParameters.RoleClaimType = "roles";
     var redirect = options.Events.OnRedirectToIdentityProvider;
     var validated = options.Events.OnTokenValidated;
     var remoteFailure = options.Events.OnRemoteFailure;
