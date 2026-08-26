@@ -1,0 +1,14 @@
+name: entra-sso-delegated
+services:
+  delegated-oauth:
+    build: { context: .., dockerfile: docker/Dockerfile, args: { PROJECT: 03-delegated-oauth/src/DelegatedOAuth/DelegatedOAuth.csproj, APP_DLL: DelegatedOAuth.dll } }
+    environment:
+      ASPNETCORE_URLS: http://+:8080;https://+:8443
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /https/localhost.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Password: ${HTTPS_CERTIFICATE_PASSWORD}
+      Entra__TenantId: ${ENTRA_TENANT_ID}
+      Entra__ClientId: ${DELEGATED_CLIENT_ID}
+      Entra__ClientSecret: ${DELEGATED_CLIENT_SECRET}
+      Diagnostics__ShowSensitiveData: ${DIAGNOSTICS_SHOW_SENSITIVE_DATA:-false}
+    ports: ["127.0.0.1:5103:8443"]
+    volumes: ["../.certs:/https:ro"]

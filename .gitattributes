@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+*.pfx binary
+*.p12 binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+
+# Files emitted by the ASP.NET MVC template and retained as vendored assets.
+**/wwwroot/lib/** -diff linguist-vendored=true

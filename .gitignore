@@ -1,0 +1,37 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.certs/
+appsettings.Local.json
+appsettings.*.local.json
+secrets.json
+*.pfx
+*.p12
+*.pem
+*.key
+*.cer
+*.crt
+*.snk
+
+# .NET build and test output
+**/bin/
+**/obj/
+artifacts/
+TestResults/
+coverage/
+coverage.*
+*.nupkg
+*.snupkg
+*.log
+
+# IDE and OS files
+.vs/
+.vscode/
+.idea/
+.fleet/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+Desktop.ini

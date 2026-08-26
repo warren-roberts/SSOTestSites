@@ -1,0 +1,26 @@
+@using System.Text.Json
+@model SsoLab.Core.Diagnostics.AuthDiagnosticSnapshot
+@{
+    Layout = "~/Views/Lab/_Layout.cshtml";
+    ViewData["Title"] = $"{Model.Protocol} diagnostics";
+}
+<header class="result-header @(Model.Succeeded ? "success" : Model.Failure is null ? "pending" : "failure")">
+    <div class="eyebrow">@Model.Protocol</div>
+    <h1>@Model.Outcome</h1>
+    <div class="meta"><span>Trace @Model.TraceId</span><span>Snapshot @Model.Id</span><span>@Model.StartedAt.ToString("u")</span></div>
+    <div class="actions"><a class="secondary" href="/">Run again</a><a class="secondary" href="/signout">Sign out</a></div>
+</header>
+@if (Model.Failure is not null)
+{
+    <section class="panel danger"><h2>Failure</h2><partial name="~/Views/Lab/_Failure.cshtml" model="Model.Failure" /></section>
+}
+<section class="grid">
+    <article class="panel"><h2>Protocol timeline</h2><div class="timeline">@foreach (var e in Model.Events) { <div><time>@e.Timestamp.ToString("HH:mm:ss.fff")</time><strong>@e.Name</strong><p>@e.Detail</p></div> }</div></article>
+    <article class="panel"><h2>Request context</h2><partial name="~/Views/Lab/_KeyValues.cshtml" model="Model.RequestContext" /></article>
+</section>
+<section class="panel"><h2>Authenticated claims <span class="count">@Model.Claims.Count</span></h2><div class="table-wrap"><table><thead><tr><th>Type</th><th>Value</th><th>Issuer</th><th>Value type</th></tr></thead><tbody>@foreach (var c in Model.Claims) { <tr><td><code>@c.Type</code></td><td class="wrap">@c.Value</td><td>@c.Issuer</td><td>@c.ValueType</td></tr> }</tbody></table></div></section>
+@foreach (var token in Model.Tokens)
+{
+    <section class="panel"><h2>@token.Name <span class="pill">@token.Kind</span></h2><p>@token.ValidationNote</p><dl class="facts"><dt>Validated</dt><dd>@token.IsValidated</dd><dt>Issuer</dt><dd>@token.Issuer</dd><dt>Audience</dt><dd>@string.Join(", ", token.Audiences)</dd><dt>Valid</dt><dd>@token.ValidFrom — @token.ValidTo</dd><dt>Raw artifact</dt><dd class="wrap"><code>@token.DisplayValue</code></dd></dl><details><summary>Decoded header and payload</summary><h3>Header</h3><pre>@JsonSerializer.Serialize(token.Header, new JsonSerializerOptions { WriteIndented = true })</pre><h3>Payload</h3><pre>@JsonSerializer.Serialize(token.Payload, new JsonSerializerOptions { WriteIndented = true })</pre></details></section>
+}
+@if (Model.Properties.Count > 0) { <section class="panel"><h2>Flow properties</h2><partial name="~/Views/Lab/_KeyValues.cshtml" model="Model.Properties" /></section> }

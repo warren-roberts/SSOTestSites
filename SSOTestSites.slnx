@@ -1,0 +1,34 @@
+<Solution>
+  <Folder Name="/01-oidc-web/" />
+  <Folder Name="/01-oidc-web/src/">
+    <Project Path="01-oidc-web/src/OidcWeb/OidcWeb.csproj" />
+  </Folder>
+  <Folder Name="/02-saml-sp/" />
+  <Folder Name="/02-saml-sp/src/">
+    <Project Path="02-saml-sp/src/SamlSp/SamlSp.csproj" />
+  </Folder>
+  <Folder Name="/03-delegated-oauth/" />
+  <Folder Name="/03-delegated-oauth/src/">
+    <Project Path="03-delegated-oauth/src/DelegatedOAuth/DelegatedOAuth.csproj" />
+  </Folder>
+  <Folder Name="/04-device-code/" />
+  <Folder Name="/04-device-code/src/">
+    <Project Path="04-device-code/src/DeviceCode/DeviceCode.csproj" />
+  </Folder>
+  <Folder Name="/05-on-behalf-of/" />
+  <Folder Name="/05-on-behalf-of/src/">
+    <Project Path="05-on-behalf-of/src/OboApi/OboApi.csproj" />
+    <Project Path="05-on-behalf-of/src/OboWeb/OboWeb.csproj" />
+  </Folder>
+  <Folder Name="/06-client-credentials/" />
+  <Folder Name="/06-client-credentials/src/">
+    <Project Path="06-client-credentials/src/ClientCredentialsApi/ClientCredentialsApi.csproj" />
+    <Project Path="06-client-credentials/src/ClientCredentialsWeb/ClientCredentialsWeb.csproj" />
+  </Folder>
+  <Folder Name="/shared/">
+    <Project Path="shared/SsoLab.Core/SsoLab.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SsoLab.Tests/SsoLab.Tests.csproj" />
+  </Folder>
+</Solution>

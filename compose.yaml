@@ -1,0 +1,153 @@
+name: entra-sso-lab
+
+x-public-site: &public-site
+  restart: unless-stopped
+  environment: &public-environment
+    ASPNETCORE_URLS: http://+:8080;https://+:8443
+    ASPNETCORE_Kestrel__Certificates__Default__Path: /https/localhost.pfx
+    ASPNETCORE_Kestrel__Certificates__Default__Password: ${HTTPS_CERTIFICATE_PASSWORD}
+    Diagnostics__ShowSensitiveData: ${DIAGNOSTICS_SHOW_SENSITIVE_DATA:-false}
+  volumes:
+    - ./.certs:/https:ro
+  healthcheck:
+    test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health/live"]
+    interval: 10s
+    timeout: 5s
+    retries: 5
+    start_period: 15s
+
+x-api: &api
+  restart: unless-stopped
+  environment:
+    ASPNETCORE_URLS: http://+:8080
+  healthcheck:
+    test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health/live"]
+    interval: 10s
+    timeout: 5s
+    retries: 5
+    start_period: 15s
+
+services:
+  oidc-web:
+    <<: *public-site
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        PROJECT: 01-oidc-web/src/OidcWeb/OidcWeb.csproj
+        APP_DLL: OidcWeb.dll
+    ports: ["127.0.0.1:5101:8443"]
+    environment:
+      <<: *public-environment
+      Entra__TenantId: ${ENTRA_TENANT_ID}
+      Entra__ClientId: ${OIDC_CLIENT_ID}
+      Entra__ClientSecret: ${OIDC_CLIENT_SECRET}
+
+  saml-sp:
+    <<: *public-site
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        PROJECT: 02-saml-sp/src/SamlSp/SamlSp.csproj
+        APP_DLL: SamlSp.dll
+    ports: ["127.0.0.1:5102:8443"]
+    environment:
+      <<: *public-environment
+      Saml2__IdPMetadata: ${SAML_IDP_METADATA_URL}
+
+  delegated-oauth:
+    <<: *public-site
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        PROJECT: 03-delegated-oauth/src/DelegatedOAuth/DelegatedOAuth.csproj
+        APP_DLL: DelegatedOAuth.dll
+    ports: ["127.0.0.1:5103:8443"]
+    environment:
+      <<: *public-environment
+      Entra__TenantId: ${ENTRA_TENANT_ID}
+      Entra__ClientId: ${DELEGATED_CLIENT_ID}
+      Entra__ClientSecret: ${DELEGATED_CLIENT_SECRET}
+
+  device-code:
+    <<: *public-site
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        PROJECT: 04-device-code/src/DeviceCode/DeviceCode.csproj
+        APP_DLL: DeviceCode.dll
+    ports: ["127.0.0.1:5104:8443"]
+    environment:
+      <<: *public-environment
+      Entra__TenantId: ${ENTRA_TENANT_ID}
+      Entra__ClientId: ${DEVICE_CLIENT_ID}
+
+  obo-web:
+    <<: *public-site
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        PROJECT: 05-on-behalf-of/src/OboWeb/OboWeb.csproj
+        APP_DLL: OboWeb.dll
+    ports: ["127.0.0.1:5105:8443"]
+    depends_on:
+      obo-api: { condition: service_healthy }
+    environment:
+      <<: *public-environment
+      Entra__TenantId: ${ENTRA_TENANT_ID}
+      Entra__ClientId: ${OBO_WEB_CLIENT_ID}
+      Entra__ClientSecret: ${OBO_WEB_CLIENT_SECRET}
+      DownstreamApi__Scope: api://${OBO_API_CLIENT_ID}/access_as_user
+      DownstreamApi__BaseUrl: http://obo-api:8080
+
+  obo-api:
+    <<: *api
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        PROJECT: 05-on-behalf-of/src/OboApi/OboApi.csproj
+        APP_DLL: OboApi.dll
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      Entra__TenantId: ${ENTRA_TENANT_ID}
+      Entra__ClientId: ${OBO_API_CLIENT_ID}
+      Entra__ClientSecret: ${OBO_API_CLIENT_SECRET}
+      Entra__Audience: api://${OBO_API_CLIENT_ID}
+
+  client-credentials-web:
+    <<: *public-site
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        PROJECT: 06-client-credentials/src/ClientCredentialsWeb/ClientCredentialsWeb.csproj
+        APP_DLL: ClientCredentialsWeb.dll
+    ports: ["127.0.0.1:5106:8443"]
+    depends_on:
+      client-credentials-api: { condition: service_healthy }
+    environment:
+      <<: *public-environment
+      Entra__TenantId: ${ENTRA_TENANT_ID}
+      Entra__ClientId: ${CLIENT_CREDENTIALS_CLIENT_ID}
+      Entra__ClientSecret: ${CLIENT_CREDENTIALS_CLIENT_SECRET}
+      DownstreamApi__Scope: api://${CLIENT_CREDENTIALS_API_CLIENT_ID}/.default
+      DownstreamApi__BaseUrl: http://client-credentials-api:8080
+
+  client-credentials-api:
+    <<: *api
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        PROJECT: 06-client-credentials/src/ClientCredentialsApi/ClientCredentialsApi.csproj
+        APP_DLL: ClientCredentialsApi.dll
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      Entra__TenantId: ${ENTRA_TENANT_ID}
+      Entra__ClientId: ${CLIENT_CREDENTIALS_API_CLIENT_ID}
+      Entra__Audience: api://${CLIENT_CREDENTIALS_API_CLIENT_ID}

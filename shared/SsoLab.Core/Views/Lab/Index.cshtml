@@ -1,0 +1,27 @@
+@model SsoLab.Core.Diagnostics.LabPageModel
+@{
+    Layout = "~/Views/Lab/_Layout.cshtml";
+    ViewData["Title"] = Model.Site.Title;
+}
+<section class="hero" style="--accent:@Model.Site.Accent">
+    <div class="eyebrow">Microsoft Entra local protocol lab</div>
+    <h1>@Model.Site.Title</h1>
+    <p class="lede">@Model.Site.Description</p>
+    <form method="post" action="@Model.Site.StartPath">
+        @Html.AntiForgeryToken()
+        <button class="primary" type="submit">@Model.Site.PrimaryButton <span aria-hidden="true">→</span></button>
+    </form>
+    <div class="status-row">
+        <span class="status-dot"></span><span>@Model.Site.Protocol</span>
+        <span class="mode @(Model.SensitiveDiagnosticsEnabled ? "unsafe" : "safe")">Sensitive diagnostics: @(Model.SensitiveDiagnosticsEnabled ? "ON" : "OFF")</span>
+    </div>
+</section>
+<section class="panel">
+    <h2>Before you test</h2>
+    <ol class="checklist">
+        @foreach (var item in Model.Site.ConfigurationChecklist) { <li>@item</li> }
+    </ol>
+</section>
+<section class="notice">
+    <strong>Diagnostic boundary.</strong> Raw credentials, private keys, refresh tokens, cookies, authorization codes, and PKCE verifiers are never displayed. This lab keeps snapshots in memory for 30 minutes.
+</section>

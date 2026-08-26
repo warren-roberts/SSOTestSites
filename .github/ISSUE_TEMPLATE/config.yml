@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Microsoft Entra support
+    url: https://learn.microsoft.com/en-us/entra/fundamentals/how-to-get-support
+    about: Use Microsoft support for service, tenant, or product issues unrelated to this lab's code.

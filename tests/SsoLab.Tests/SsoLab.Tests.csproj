@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <ProjectReference Include="../../shared/SsoLab.Core/SsoLab.Core.csproj" />
+    <ProjectReference Include="../../01-oidc-web/src/OidcWeb/OidcWeb.csproj" Aliases="OidcApp" />
+    <ProjectReference Include="../../02-saml-sp/src/SamlSp/SamlSp.csproj" Aliases="SamlApp" />
+    <ProjectReference Include="../../03-delegated-oauth/src/DelegatedOAuth/DelegatedOAuth.csproj" Aliases="DelegatedApp" />
+    <ProjectReference Include="../../04-device-code/src/DeviceCode/DeviceCode.csproj" Aliases="DeviceApp" />
+    <ProjectReference Include="../../05-on-behalf-of/src/OboWeb/OboWeb.csproj" Aliases="OboWebApp" />
+    <ProjectReference Include="../../05-on-behalf-of/src/OboApi/OboApi.csproj" Aliases="OboApiApp" />
+    <ProjectReference Include="../../06-client-credentials/src/ClientCredentialsWeb/ClientCredentialsWeb.csproj" Aliases="ClientWebApp" />
+    <ProjectReference Include="../../06-client-credentials/src/ClientCredentialsApi/ClientCredentialsApi.csproj" Aliases="ClientApiApp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

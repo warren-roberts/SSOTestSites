@@ -1,0 +1,59 @@
+name: Bug report
+description: Report a reproducible lab defect using synthetic, sanitized data.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste tokens, cookies, authorization codes, PKCE values, client secrets, SAML assertions, `.env` contents, tenant identifiers, certificate material, or sensitive-mode output. Use the private vulnerability-reporting path for security issues.
+
+  - type: dropdown
+    id: flow
+    attributes:
+      label: Flow
+      options:
+        - OIDC web sign-in
+        - SAML service provider
+        - Delegated OAuth
+        - Device code
+        - On-behalf-of
+        - Client credentials
+        - Shared diagnostics or tooling
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Explain the expected and actual behavior using synthetic identifiers.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      placeholder: |
+        1. Start...
+        2. Open...
+        3. Observe...
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include OS, Docker Desktop version, .NET SDK version, browser, and commit without tenant-specific data.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Disclosure check
+      options:
+        - label: I removed all credentials, tokens, cookies, tenant identifiers, personal data, SAML assertions, certificate material, and sensitive diagnostic output.
+          required: true

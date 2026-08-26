@@ -1,0 +1,2 @@
+@model IReadOnlyDictionary<string, string>
+<dl class="key-values">@foreach (var item in Model) { <dt>@item.Key</dt><dd class="wrap">@item.Value</dd> }</dl>

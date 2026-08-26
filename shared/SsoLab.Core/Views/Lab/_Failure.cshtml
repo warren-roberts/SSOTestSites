@@ -1,0 +1,2 @@
+@model SsoLab.Core.Diagnostics.FailureDetail
+<div class="failure-block"><h3>@Model.Type</h3><p>@Model.Message</p><dl class="facts"><dt>HResult</dt><dd>@Model.HResult</dd><dt>Source</dt><dd>@Model.Source</dd></dl><pre>@Model.StackTrace</pre>@foreach (var inner in Model.InnerFailures) { <partial name="~/Views/Lab/_Failure.cshtml" model="inner" /> }</div>

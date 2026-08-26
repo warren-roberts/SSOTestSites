@@ -1,0 +1,12 @@
+name: entra-sso-saml
+services:
+  saml-sp:
+    build: { context: .., dockerfile: docker/Dockerfile, args: { PROJECT: 02-saml-sp/src/SamlSp/SamlSp.csproj, APP_DLL: SamlSp.dll } }
+    environment:
+      ASPNETCORE_URLS: http://+:8080;https://+:8443
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /https/localhost.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Password: ${HTTPS_CERTIFICATE_PASSWORD}
+      Saml2__IdPMetadata: ${SAML_IDP_METADATA_URL}
+      Diagnostics__ShowSensitiveData: ${DIAGNOSTICS_SHOW_SENSITIVE_DATA:-false}
+    ports: ["127.0.0.1:5102:8443"]
+    volumes: ["../.certs:/https:ro"]

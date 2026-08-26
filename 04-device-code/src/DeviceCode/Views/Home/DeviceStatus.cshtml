@@ -1,0 +1,20 @@
+@model DeviceCode.DeviceOperation
+@{
+    Layout = "~/Views/Lab/_Layout.cshtml";
+    ViewData["Title"] = "Device authorization pending";
+}
+<section class="hero" style="--accent:#fbbf24">
+    <div class="eyebrow">OAuth device authorization</div>
+    <h1>@(Model.UserCode is null ? "Preparing your code…" : Model.UserCode)</h1>
+    @if (Model.UserCode is null)
+    {
+        <p class="lede">Microsoft Entra is preparing a user code. This page will refresh automatically.</p>
+    }
+    else
+    {
+        <p class="lede">Open <a href="@Model.VerificationUrl" target="_blank" rel="noreferrer">@Model.VerificationUrl</a> in another tab or device and enter the code above.</p>
+        <p>@Model.Message</p><p>Expires @Model.ExpiresOn.ToString("u")</p>
+    }
+    <p class="notice">Status: @Model.Status. This page checks the server every three seconds.</p>
+</section>
+<script>setTimeout(() => location.reload(), 3000);</script>
