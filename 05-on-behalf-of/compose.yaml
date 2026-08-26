@@ -22,4 +22,7 @@ services:
       Entra__TenantId: ${ENTRA_TENANT_ID}
       Entra__ClientId: ${OBO_API_CLIENT_ID}
       Entra__ClientSecret: ${OBO_API_CLIENT_SECRET}
-      Entra__Audience: api://${OBO_API_CLIENT_ID}
+      # The provisioning script sets requestedAccessTokenVersion=2, and a v2 access token carries
+      # the resource's client ID as 'aud'. The api:// identifier URI is the v1 form and does not
+      # match, which fails validation with IDX10214.
+      Entra__Audience: ${OBO_API_CLIENT_ID}
