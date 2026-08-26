@@ -1,3 +1,5 @@
+using System.Security.Cryptography.X509Certificates;
+using System.ServiceModel.Security;
 using ITfoxtec.Identity.Saml2;
 using ITfoxtec.Identity.Saml2.MvcCore;
 using ITfoxtec.Identity.Saml2.MvcCore.Configuration;
@@ -46,6 +48,14 @@ static Saml2Configuration BuildSamlConfiguration(IServiceProvider services, ICon
         throw new InvalidOperationException("Saml2:IdPMetadata is not configured. Set SAML_IDP_METADATA_URL in .env.");
 
     var saml = new Saml2Configuration { Issuer = issuer, SignAuthnRequest = false };
+    // Entra's SAML token-signing certificate is self-signed and carries no CRL/OCSP endpoint, which
+    // is normal for federation: trust is anchored in the metadata document fetched over HTTPS below,
+    // not in a PKI chain. The library defaults (ChainTrust + Online revocation) therefore reject every
+    // Entra response with "Invalid X509 certificate chain ... Chain Status:'self-signed certificate'".
+    // Signature validation itself is unaffected - responses must still be signed by one of the exact
+    // certificates pinned into SignatureValidationCertificates.
+    saml.CertificateValidationMode = X509CertificateValidationMode.None;
+    saml.RevocationMode = X509RevocationMode.NoCheck;
     saml.AllowedAudienceUris.Add(issuer);
     var descriptor = new EntityDescriptor();
     descriptor.ReadIdPSsoDescriptorFromUrlAsync(services.GetRequiredService<IHttpClientFactory>(), new Uri(metadataUrl)).GetAwaiter().GetResult();
