@@ -6,7 +6,15 @@ The script refuses to modify an existing registration with the requested display
 
 The script requests Microsoft Graph delegated permissions `Application.ReadWrite.All`, `AppRoleAssignment.ReadWrite.All`, and `Directory.Read.All`. Run it using a tenant administrator account authorized for those operations.
 
-`scripts/Test-EntraConfiguration.ps1` is read-only. It checks the connected tenant, managed tags, application identifiers, and required redirect URIs. It cannot validate secret values, user/group assignments, consent, Conditional Access, live token issuance, or SAML metadata correctness.
+`scripts/Test-EntraConfiguration.ps1` makes no changes to tenant state. It checks the connected tenant, managed tags, application identifiers, and required redirect URIs, and then runs a set of pre-flight checks that compare what Entra will issue against what the containers are configured to accept:
+
+- Each protected API's `requestedAccessTokenVersion` is compared with the `Entra__Audience` value in `compose.yaml`. A v2 access token carries the resource's bare client ID as `aud`, so an `api://{clientId}` audience silently fails every request with `IDX10214`.
+- The OBO API is checked for an enabled `access_as_user` scope and a matching pre-authorization entry for the OBO web client.
+- An app-only access token is acquired for real using the client-credentials registration, then inspected to confirm its `aud` matches and that it carries the `Lab.Run` app role. That single request exercises the secret, the app-role assignment, and admin consent together.
+
+The token request sends `CLIENT_CREDENTIALS_CLIENT_SECRET` to the Microsoft Entra token endpoint, which is the same thing the running lab does. The secret is never written to output, and only the Entra error code is reported on failure. Pass `-SkipLiveTokenCheck` to limit the script to Microsoft Graph reads.
+
+It still cannot validate the interactive flows. User assignment, delegated consent, Conditional Access, device-code policy, and SAML metadata correctness all require signing in through a browser.
 
 ## Consent checks
 

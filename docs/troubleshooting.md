@@ -15,7 +15,9 @@ If the browser still rejects the certificate, close all browser windows and run 
 
 ## The landing page says configuration is incomplete
 
-Run `./scripts/Test-EntraConfiguration.ps1` while connected to the same tenant named by `ENTRA_TENANT_ID`. The script checks tenant identity, managed tags, registration existence, and required redirect URIs. It does not prove that client secrets are current, consent is granted, SAML metadata is correct, assignments allow the user, or tenant Conditional Access permits the flow.
+Run `./scripts/Test-EntraConfiguration.ps1` while connected to the same tenant named by `ENTRA_TENANT_ID`. It checks tenant identity, managed tags, registration existence, and required redirect URIs, then compares each protected API's token version against the `Entra__Audience` configured in `compose.yaml`, confirms the OBO API exposes and pre-authorizes `access_as_user`, and acquires a real app-only token to verify its audience and `Lab.Run` app role. Those pre-flight checks catch configuration mismatches that would otherwise appear only as a 401 after a full browser sign-in.
+
+It still does not prove that delegated consent is granted, SAML metadata is correct, user assignment allows your test identity, or tenant Conditional Access permits the flow. Use `-SkipLiveTokenCheck` to skip the token request.
 
 ## OIDC callback or AADSTS50011 failure
 
