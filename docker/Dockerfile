@@ -6,7 +6,7 @@ ARG PROJECT
 RUN dotnet restore "$PROJECT" --configfile NuGet.Config
 RUN dotnet publish "$PROJECT" -c Release --no-restore -o /app/publish /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.9 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.0 AS final
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
